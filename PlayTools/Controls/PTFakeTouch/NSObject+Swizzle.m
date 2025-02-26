@@ -130,6 +130,14 @@ __attribute__((visibility("hidden")))
     return 0;
 }
 
+- (NSString *) hook_localizedModel {
+    return [[PlaySettings shared] localDeviceModel];
+}
+
+- (NSString *) hook_model {
+    return [[PlaySettings shared] localDeviceModel];
+}
+
 - (double) hook_nativeScale {
     return [[PlaySettings shared] customScaler];
 }
@@ -268,6 +276,8 @@ bool menuWasCreated = false;
                 
                 // Fixes Apple mess at MacOS 13.2
                 [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(orientation) withMethod:@selector(hook_orientation)];
+                [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(localizedModel) withMethod:@selector(hook_localizedModel)];
+                [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(model) withMethod:@selector(hook_model)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(nativeBounds) withMethod:@selector(hook_nativeBoundsDefault)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(nativeScale) withMethod:@selector(hook_nativeScale)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(scale) withMethod:@selector(hook_scale)];
@@ -281,6 +291,8 @@ bool menuWasCreated = false;
                 [objc_getClass("FBSDisplayMode") swizzleInstanceMethod:@selector(size) withMethod:@selector(hook_size)];
                 
                 [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(orientation) withMethod:@selector(hook_orientation)];
+                [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(localizedModel) withMethod:@selector(hook_localizedModel)];
+                [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(model) withMethod:@selector(hook_model)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(nativeBounds) withMethod:@selector(hook_nativeBounds)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(nativeScale) withMethod:@selector(hook_nativeScale)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(scale) withMethod:@selector(hook_scale)];   
@@ -305,6 +317,8 @@ bool menuWasCreated = false;
                     [objc_getClass("FBSDisplayMode") swizzleInstanceMethod:@selector(size) withMethod:@selector(hook_sizeDelfault)];
                 }
                 [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(orientation) withMethod:@selector(hook_orientation)];
+                [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(localizedModel) withMethod:@selector(hook_localizedModel)];
+                [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(model) withMethod:@selector(hook_model)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(nativeBounds) withMethod:@selector(hook_nativeBoundsDefault)];
                 
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(nativeScale) withMethod:@selector(hook_nativeScale)];
