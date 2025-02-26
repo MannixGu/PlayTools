@@ -136,9 +136,13 @@ __attribute__((visibility("hidden")))
 
 // Hook for UIUserInterfaceIdiom
 
-// - (long long) hook_userInterfaceIdiom {
-//     return UIUserInterfaceIdiomPad;
-// }
+ - (long long) hook_userInterfaceIdiom {
+     return [[PlaySettings shared] userInterfaceIdiom];;
+ }
+
+ - (long long) hook_trackingAuthorizationStatus {
+     return 3;
+ }
 
 bool menuWasCreated = false;
 - (id) initWithRootMenuHook:(id)rootMenu {
@@ -195,8 +199,6 @@ bool menuWasCreated = false;
                 
                 // Fixes Apple mess at MacOS 13.2
                 [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(orientation) withMethod:@selector(hook_orientation)];
-                [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(localizedModel) withMethod:@selector(hook_localizedModel)];
-                [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(model) withMethod:@selector(hook_model)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(nativeBounds) withMethod:@selector(hook_nativeBoundsDefault)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(nativeScale) withMethod:@selector(hook_nativeScale)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(scale) withMethod:@selector(hook_scale)];
@@ -210,8 +212,6 @@ bool menuWasCreated = false;
                 [objc_getClass("FBSDisplayMode") swizzleInstanceMethod:@selector(size) withMethod:@selector(hook_size)];
                 
                 [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(orientation) withMethod:@selector(hook_orientation)];
-                [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(localizedModel) withMethod:@selector(hook_localizedModel)];
-                [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(model) withMethod:@selector(hook_model)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(nativeBounds) withMethod:@selector(hook_nativeBounds)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(nativeScale) withMethod:@selector(hook_nativeScale)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(scale) withMethod:@selector(hook_scale)];   
@@ -236,8 +236,6 @@ bool menuWasCreated = false;
                     [objc_getClass("FBSDisplayMode") swizzleInstanceMethod:@selector(size) withMethod:@selector(hook_sizeDelfault)];
                 }
                 [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(orientation) withMethod:@selector(hook_orientation)];
-                [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(localizedModel) withMethod:@selector(hook_localizedModel)];
-                [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(model) withMethod:@selector(hook_model)];
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(nativeBounds) withMethod:@selector(hook_nativeBoundsDefault)];
                 
                 [objc_getClass("UIScreen") swizzleInstanceMethod:@selector(nativeScale) withMethod:@selector(hook_nativeScale)];
@@ -256,11 +254,17 @@ bool menuWasCreated = false;
             }
     }
     
+    if(@available(iOS 14, *)) {
+        [objc_getClass("ATTrackingManager") swizzleExchangeMethod:@selector(trackingAuthorizationStatus) withMethod:@selector(hook_trackingAuthorizationStatus)];
+    }
+    
+    [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(localizedModel) withMethod:@selector(hook_localizedModel)];
+    [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(model) withMethod:@selector(hook_model)];
+    [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(userInterfaceIdiom) withMethod:@selector(hook_userInterfaceIdiom)];
+    [objc_getClass("UITraitCollection") swizzleInstanceMethod:@selector(userInterfaceIdiom) withMethod:@selector(hook_userInterfaceIdiom)];
+    
     [objc_getClass("_UIMenuBuilder") swizzleInstanceMethod:sel_getUid("initWithRootMenu:") withMethod:@selector(initWithRootMenuHook:)];
     [objc_getClass("IOSViewController") swizzleInstanceMethod:@selector(prefersPointerLocked) withMethod:@selector(hook_prefersPointerLocked)];
-    // Set idiom to iPad
-    // [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(userInterfaceIdiom) withMethod:@selector(hook_userInterfaceIdiom)];
-    // [objc_getClass("UITraitCollection") swizzleInstanceMethod:@selector(userInterfaceIdiom) withMethod:@selector(hook_userInterfaceIdiom)];
 
     [objc_getClass("VSSubscriptionRegistrationCenter") swizzleInstanceMethod:@selector(setCurrentSubscription:) withMethod:@selector(hook_setCurrentSubscription:)];
 }
