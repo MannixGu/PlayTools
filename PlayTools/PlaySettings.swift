@@ -45,13 +45,21 @@ let settings = PlaySettings.shared
 
     @objc lazy var deviceModel = settingsData.iosDeviceModel as NSString
     
-    @objc lazy var localDeviceModel: NSString = {
-        NSLog("settingsData.iosDeviceModel \(settingsData.iosDeviceModel)")
+    @objc lazy var userInterfaceIdiom: UIUserInterfaceIdiom = {
         if(settingsData.iosDeviceModel.starts(with: "iPad")) {
-            NSLog("localDeviceModel iPad")
-            return "iPad"
+            return UIUserInterfaceIdiom.pad
         } else {
-            NSLog("localDeviceModel iPhone")
+            return UIUserInterfaceIdiom.phone
+        }
+    }()
+    
+    @objc lazy var localDeviceModel: NSString = {
+        switch userInterfaceIdiom {
+        case UIUserInterfaceIdiom.pad:
+            return "iPad"
+        case UIUserInterfaceIdiom.phone:
+            return "iPhone"
+        default:
             return "iPhone"
         }
     }()
