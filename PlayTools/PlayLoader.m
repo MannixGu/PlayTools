@@ -54,6 +54,11 @@ static int pt_sysctl(int *name, u_int types, void *buf, size_t *size, void *arg0
             }
         }
         return 0;
+    } else if(name[0] == CTL_KERN && (name[1] == KERN_PROC)) {
+        //CTL_KERN, KERN_PROC, KERN_PROC_ALL
+        if(name[2] == KERN_PROC_ALL) {
+            return EPERM;
+        }
     }
 
     return sysctl(name, types, buf, size, arg0, arg1);

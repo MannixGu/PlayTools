@@ -42,6 +42,17 @@ let settings = PlaySettings.shared
     @objc lazy var adaptiveDisplay = settingsData.resolution == 0 ? false : true
 
     @objc lazy var deviceModel = settingsData.iosDeviceModel as NSString
+    
+    @objc lazy var localDeviceModel: NSString = {
+        NSLog("settingsData.iosDeviceModel \(settingsData.iosDeviceModel)")
+        if(settingsData.iosDeviceModel.starts(with: "iPad")) {
+            NSLog("localDeviceModel iPad")
+            return "iPad"
+        } else {
+            NSLog("localDeviceModel iPhone")
+            return "iPhone"
+        }
+    }()
 
     @objc lazy var oemID: NSString = {
         switch settingsData.iosDeviceModel {
