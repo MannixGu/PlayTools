@@ -345,16 +345,6 @@ bool menuWasCreated = false;
             }
     }
     
-    if(@available(iOS 14, *)) {
-        [objc_getClass("ATTrackingManager") swizzleExchangeMethod:@selector(trackingAuthorizationStatus) withMethod:@selector(hook_trackingAuthorizationStatus)];
-        
-        [objc_getClass("ATTrackingManager") swizzleInstanceMethod:@selector(trackingAuthorizationStatus) withMethod:@selector(hook_trackingAuthorizationStatus)];
-    }
-    
-    [objc_getClass("CTCarrier") swizzleInstanceMethod:@selector(carrierName) withMethod:@selector(hook_carrierName)];
-    [objc_getClass("CTCarrier") swizzleInstanceMethod:@selector(mobileCountryCode) withMethod:@selector(hook_mobileCountryCode)];
-    [objc_getClass("CTCarrier") swizzleInstanceMethod:@selector(mobileNetworkCode) withMethod:@selector(hook_mobileNetworkCode)];
-    
     [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(localizedModel) withMethod:@selector(hook_localizedModel)];
     [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(model) withMethod:@selector(hook_model)];
     [objc_getClass("UIDevice") swizzleInstanceMethod:@selector(userInterfaceIdiom) withMethod:@selector(hook_userInterfaceIdiom)];

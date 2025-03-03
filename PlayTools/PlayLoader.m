@@ -19,6 +19,7 @@
 // With a null terminator
 #define DEVICE_MODEL [[[PlaySettings shared] deviceModel] cStringUsingEncoding:NSUTF8StringEncoding]
 #define OEM_ID [[[PlaySettings shared] oemID] cStringUsingEncoding:NSUTF8StringEncoding]
+#define CPU_CORE (uint)[[PlaySettings shared] cpuCore]
 #define PLATFORM_IOS 2
 
 // Define dyld_get_active_platform function for interpose
@@ -47,6 +48,10 @@ static int pt_sysctl(int *name, u_int types, void *buf, size_t *size, void *arg0
                 return ENOMEM;
             }
         }
+        return 0;
+    } else if (name[0] == CTL_HW && (name[1] == HW_AVAILCPU)) {
+        uint* uint_ptr = (uint*)buf;
+        *uint_ptr = CPU_CORE;
         return 0;
     } else if (name[0] == CTL_HW && (name[1] == HW_TARGET)) {
         if (NULL == buf) {

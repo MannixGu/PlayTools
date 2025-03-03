@@ -63,6 +63,31 @@ let settings = PlaySettings.shared
             return "iPhone"
         }
     }()
+    
+    @objc lazy var cpuCore: UInt = {
+        switch settingsData.iosDeviceModel {
+        case "iPad6,7":
+            return 2
+        case "iPad8,6":
+            return 8
+        case "iPad13,8":
+            return 8
+        case "iPad14,5":
+            return 8
+        case "iPad16,6":
+            return 8
+        case "iPhone14,3":
+            return 6
+        case "iPhone15,3":
+            return 6
+        case "iPhone16,2":
+            return 6
+        case "iPhone17,2":
+            return 6
+        default:
+            return 6
+        }
+    }()
 
     @objc lazy var oemID: NSString = {
         switch settingsData.iosDeviceModel {
