@@ -203,7 +203,7 @@ public class PlayKeychain: NSObject {
                                                 error: UnsafeMutablePointer<Unmanaged<CFError>?>?)
     -> Unmanaged<SecKey>? {
         // Check if kSecAttrIsPermanent is set to 1 in kSecPrivateKeyAttrs.
-        // If it is, set it to 0 before fowarding the call to SecKeyCreateRandomKey, 
+        // If it is, set it to 0 before fowarding the call to SecKeyCreateRandomKey,
         // and then add the key to the keychain db with the original attributes (with kSecAttrIsPermanent set to 1)
         var privateKeyAttrs = parameters[kSecPrivateKeyAttrs as String] as? [String: Any] ?? [:]
         let isPermanent = privateKeyAttrs[kSecAttrIsPermanent as String] as? Bool ?? false
