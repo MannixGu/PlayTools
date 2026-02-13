@@ -237,7 +237,7 @@ class PlayKeychainDB: NSObject {
 
     private func connectToDB() -> OpaquePointer? {
         var sqlite3DB: OpaquePointer?
-        let bundleID = Bundle.main.infoDictionary?["CFBundleIdentifier"] as? String ?? "Shared"
+        let bundleID = (Bundle.main.object(forInfoDictionaryKey: "CFBundleIdentifier_Origin") ?? Bundle.main.infoDictionary?["CFBundleIdentifier"])as? String ?? "Shared"
         let keychainDB = URL(fileURLWithPath: "/Users/\(NSUserName())/Library/Containers/io.playcover.PlayCover")
             .appendingPathComponent("PlayChain")
             .appendingPathComponent("\(bundleID).db")
