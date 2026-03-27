@@ -21,18 +21,19 @@ extension CGSize {
     }
 
     func toAspectRatio() -> CGSize {
-        if #available(iOS 16.3, *) {
-            return CGSize(width: mainScreenWidth, height: mainScreenHeight)
-        } else {
-            return CGSize(width: mainScreenHeight, height: mainScreenWidth)
-        }
+//        if #available(iOS 16.3, *) {
+//            return CGSize(width: mainScreenWidth, height: mainScreenHeight)
+//        } else {
+//            return CGSize(width: mainScreenHeight, height: mainScreenWidth)
+//        }
+        return CGSize(width: mainScreenWidth, height: mainScreenHeight)
     }
 
     func toAspectRatioInternal() -> CGSize {
         return CGSize(width: mainScreenHeight, height: mainScreenWidth)
     }
     func toAspectRatioDefault() -> CGSize {
-        return CGSize(width: mainScreenHeight, height: mainScreenWidth)
+        return CGSize(width: mainScreenWidth, height: mainScreenHeight)
     }
     func toAspectRatioInternalDefault() -> CGSize {
         return CGSize(width: mainScreenWidth, height: mainScreenHeight)

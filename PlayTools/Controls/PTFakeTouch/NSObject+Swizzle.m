@@ -127,7 +127,7 @@ __attribute__((visibility("hidden")))
 
 
 - (long long) hook_orientation {
-    return 0;
+    return 1;
 }
 
 - (NSString *) hook_localizedModel {
@@ -278,7 +278,7 @@ bool menuWasCreated = false;
         }
         else if ([[PlaySettings shared] adaptiveDisplay]) {
             // This is an experimental fix
-            if ([[PlaySettings shared] inverseScreenValues]) {
+            if (![[PlaySettings shared] inverseScreenValues]) {
                 // This lines set External Scene settings and other IOS10 Runtime services by swizzling
                 // In Sonoma 14.1 betas, frame method seems to be moved to FBSSceneSettingsCore
                 if(@available(iOS 17.1, *))
