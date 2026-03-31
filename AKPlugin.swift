@@ -11,6 +11,9 @@ import Foundation
 
 // Add a lightweight struct so we can decode only the flag we care about
 private struct AKAppSettingsData: Codable {
+    var windowWidth = 440
+    var windowHeight = 956
+    var inverseScreenValues = false
     var hideTitleBar: Bool?
     var floatingWindow: Bool?
     var resolution: Int?
@@ -22,7 +25,7 @@ class AKPlugin: NSObject, Plugin {
     required override init() {
         super.init()
         if let window = NSApplication.shared.windows.first {
-            window.styleMask.insert([.resizable])
+//            window.styleMask.insert([.resizable])
             window.collectionBehavior = [.fullScreenPrimary, .managed, .participatesInCycle]
             window.isMovable = true
             window.isMovableByWindowBackground = true
@@ -44,16 +47,32 @@ class AKPlugin: NSObject, Plugin {
             }
 
             NSWindow.allowsAutomaticWindowTabbing = true
+
+            // 在 window 首次成为 main 之后再应用尺寸。
+            // Catalyst 会在 init() 之后恢复已保存的 frame，
+            // didBecomeMain 触发时恢复已完成，此时设置才不会被覆盖。
+            if self.resolution == 5 {
+                NSLog("AKPlugin: try to set frame init")
+                self.setWindowFrame(window)
+            }
         }
 
         // Apply the same appearance rules to any subsequent windows that may be created
-        NotificationCenter.default.addObserver(
+        var sizeToken: NSObjectProtocol?
+        sizeToken = NotificationCenter.default.addObserver(
             forName: NSWindow.didBecomeKeyNotification,
             object: nil,
             queue: .main) { notif in
+                defer {
+                    if let token = sizeToken {
+                        NotificationCenter.default.removeObserver(token)
+                        sizeToken = nil
+                    }
+                }
+                
                 guard let win = notif.object as? NSWindow else { return }
-                win.styleMask.insert([.resizable])
-
+                //                 win.styleMask.insert([.resizable])
+                
                 if self.hideTitleBarSetting == true {
                     win.styleMask.insert([.fullSizeContentView])
                     win.titlebarAppearsTransparent = true
@@ -69,7 +88,32 @@ class AKPlugin: NSObject, Plugin {
                 if let aspectRatio = self.aspectRatioSetting {
                     win.contentAspectRatio = aspectRatio
                 }
+
+                if self.resolution == 5 {
+                    NSLog("AKPlugin: try to set frame")
+                    self.setWindowFrame(win)
+                }
         }
+    }
+
+    private func setWindowFrame(_ window: NSWindow) {
+        // 禁用 frame 自动保存，防止 Catalyst 在启动时用旧尺寸覆盖我们的设置
+        window.setFrameAutosaveName("")
+
+        let newWidth = CGFloat(self.windowWidth)
+        let newHeight = CGFloat(self.windowHeight)
+
+        window.minSize = NSSize(width: newWidth, height: newHeight)
+        window.maxSize = NSSize(width: newWidth, height: newHeight)
+
+        let screenFrame = window.frame
+        let originX = screenFrame.origin.x
+        let originY = screenFrame.origin.y
+
+        let newFrame = NSRect(x: originX, y: originY, width: newWidth, height: newHeight)
+        window.setFrame(newFrame,display: true, animate: false)
+
+        NSLog("AKPlugin: setWindowFrame \(screenFrame) to \(newFrame)")
     }
 
     var screenCount: Int {
@@ -290,6 +334,9 @@ class AKPlugin: NSObject, Plugin {
     /// Convenience instance property that exposes the cached static preference.
     private var hideTitleBarSetting: Bool { Self.akAppSettingsData?.hideTitleBar ?? false }
     private var floatingWindowSetting: Bool { Self.akAppSettingsData?.floatingWindow ?? false }
+    private var windowWidth: Int { Self.akAppSettingsData?.windowWidth ?? 440 }
+    private var windowHeight: Int { Self.akAppSettingsData?.windowHeight ?? 956 }
+    private var resolution: Int { Self.akAppSettingsData?.resolution ?? 5 }
     private var aspectRatioSetting: NSSize? {
         guard Self.akAppSettingsData?.resolution == 6 else {
             return nil
